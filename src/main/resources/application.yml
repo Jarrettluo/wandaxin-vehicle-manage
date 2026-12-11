@@ -1,3 +1,4 @@
 spring:
   profiles:
-    active: dev
+    # 默认用 local（本地开发，连本机 MySQL），生产用 -Dspring.profiles.active=prod
+    active: ${SPRING_PROFILES_ACTIVE:local}

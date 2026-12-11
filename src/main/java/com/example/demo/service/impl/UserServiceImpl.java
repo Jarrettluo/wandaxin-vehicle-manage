@@ -93,22 +93,75 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public ApiResult createUser(String username, String password, String type, Long companyId) {
+        if (username == null || username.trim().isEmpty()) {
+            return ApiResult.error(1201, "账号不能为空");
+        }
+        if (password == null || password.length() < 6 || password.length() > 14) {
+            return ApiResult.error(1201, "密码需 6-14 位");
+        }
+        if (companyId == null) {
+            return ApiResult.error(1201, "缺少公司信息");
+        }
+        // 账号查重
+        if (userRepository.findByUsername(username.trim()) != null) {
+            return ApiResult.error(1202, "账号已存在");
+        }
+        CompanyPO companyPO = companyRepository.find(companyId);
+        if (companyPO == null) {
+            return ApiResult.error(1203, "公司不存在");
+        }
+        UserPO userPO = new UserPO();
+        userPO.setUsername(username.trim());
+        userPO.setPassword(password);
+        userPO.setType(type == null || type.isEmpty() ? "employee" : type);
+        userPO.setCompanyId(companyId);
+        userRepository.save(userPO);
+        return ApiResult.success(userPO.getId());
+    }
+
+    @Override
     public ApiResult changePwd(Map<String, String> pwdMap) {
-        if(pwdMap.get("userId").equals("") || pwdMap.get("oldPwd").equals("") || pwdMap.get("newPwd").equals("")){
+        String userId = pwdMap.get("userId");
+        String oldPwd = pwdMap.get("oldPwd");
+        String newPwd = pwdMap.get("newPwd");
+
+        if (userId == null || userId.isEmpty() || newPwd == null || newPwd.isEmpty()) {
             return ApiResult.error(1201, "参数不足");
         }
-        UserPO userPO = userRepository.findUserById(pwdMap.get("userId"));
-        if(userPO.getPassword().equals("") || userPO.getPassword().equals(pwdMap.get("oldPwd"))==false) {
-            return ApiResult.error(1202, "旧密码错误");
+        if (newPwd.length() > 14 || newPwd.length() < 6) {
+            return ApiResult.error(1203, "新密码需 6-14 位");
         }
-        // 用这个判断不了啊
-        // TODO 剔除掉原来的token信息
-        if(pwdMap.get("newPwd").length() > 14 || pwdMap.get("newPwd").length() < 6) {
-            return ApiResult.error(1203, "新密码格式错误");
+
+        UserPO userPO = userRepository.findUserById(userId);
+        if (userPO == null) {
+            return ApiResult.error(1204, "用户不存在");
         }
-        userPO.setPassword(pwdMap.get("newPwd"));
+
+        // 管理员重置他人密码：oldPwd 传 EMPTY 或省略时，校验操作者本身是管理员
+        boolean isAdminReset = (oldPwd == null || oldPwd.isEmpty() || "__RESET__".equals(oldPwd));
+        if (isAdminReset) {
+            String operatorId = pwdMap.get("operatorId");
+            if (operatorId == null || operatorId.isEmpty()) {
+                return ApiResult.error(1202, "缺少操作人信息");
+            }
+            UserPO operator = userRepository.findUserById(operatorId);
+            if (operator == null || !"admin".equals(operator.getType())) {
+                return ApiResult.error(1205, "只有管理员可以重置他人密码");
+            }
+            if (String.valueOf(operator.getId()).equals(String.valueOf(userPO.getId()))) {
+                return ApiResult.error(1206, "请填写原密码修改自己的密码");
+            }
+        } else {
+            // 本人修改：校验旧密码
+            if (!userPO.getPassword().equals(oldPwd)) {
+                return ApiResult.error(1202, "旧密码错误");
+            }
+        }
+
+        userPO.setPassword(newPwd);
         userRepository.update(userPO);
-        return ApiResult.success("修改成功");
+        return ApiResult.success(isAdminReset ? "密码已重置" : "修改成功");
     }
 
     @Override

@@ -29,8 +29,9 @@ public class SaleItemServiceImpl implements SaleItemService {
 
     @Override
     public ApiResult save(SaleItemDTO saleItemDTO) throws IllegalAccessException {
-        if (CheckObject.checkObjFieldIsNull(saleItemDTO)) {
-            return ApiResult.error(1201, "参数错误");
+        // 只校验必填项：销售价、车辆 id；其余（佣金/返佣/保险退费）是可选项
+        if (CheckObject.hasMissingRequired(saleItemDTO, "salePrice", "vehicleId")) {
+            return ApiResult.error(1201, "参数错误：销售价与车辆不能为空");
         }
         SaleItemPO saleItemPO = BeanUtil.mapperBean(saleItemDTO, SaleItemPO.class);
         saleItemRepositoryImpl.save(saleItemPO);
@@ -63,13 +64,13 @@ public class SaleItemServiceImpl implements SaleItemService {
         if(saleItemDTO.getId() == null) {
             return ApiResult.error(1201,"参数错误！");
         }
-        if(CheckObject.checkObjFieldIsNull(saleItemDTO)){
-            return ApiResult.error(1201,"参数错误！");
+        if(CheckObject.hasMissingRequired(saleItemDTO, "vehicleId")){
+            return ApiResult.error(1201,"参数错误：车辆不能为空");
         }
         // 先去查找一下是否有这么一条记录，然后再进行修改
         SaleItemPO saleItemPOOld = saleItemRepositoryImpl.find(saleItemDTO.getVehicleId());
-        if(CheckObject.checkObjFieldIsNull(saleItemPOOld)) {
-            return ApiResult.error(1202, "修改失败");
+        if(saleItemPOOld == null || saleItemPOOld.getId() == null) {
+            return ApiResult.error(1202, "修改失败：销售单不存在");
         }
         SaleItemPO saleItemPO = BeanUtil.mapperBean(saleItemDTO, SaleItemPO.class);
         saleItemRepositoryImpl.update(saleItemPO);

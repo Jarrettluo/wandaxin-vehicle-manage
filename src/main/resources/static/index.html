@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>车管家 · 二手车管理平台</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ============ 登录页 ============ -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17h14M6.5 17V9.5l1.8-3.2A2 2 0 0 1 10 5.3h4a2 2 0 0 1 1.7 1L17.5 9.5V17"/>
+          <circle cx="8.5" cy="17" r="1.8"/><circle cx="15.5" cy="17" r="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">车管家</div>
+        <div class="brand-sub">WANDAXIN · VEHICLE</div>
+      </div>
+    </div>
+    <div class="login-hero">
+      <h1>二手车生意，<br>一笔一笔算清楚</h1>
+      <p>从收车、整备到销售结算，所有账目自动归集。月底不用再翻本子对账。</p>
+      <div class="login-feats">
+        <div class="login-feat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          车辆入库到销售全流程留痕
+        </div>
+        <div class="login-feat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          合伙人分成、整备成本自动核算
+        </div>
+        <div class="login-feat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          月度、年度利润一目了然
+        </div>
+      </div>
+    </div>
+    <svg class="login-deco" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M40 130h120M52 130V96l16-28a14 14 0 0 1 12-7h40a14 14 0 0 1 12 7l16 28v34"/>
+      <circle cx="72" cy="130" r="15"/><circle cx="128" cy="130" r="15"/>
+      <path d="M68 96h64"/>
+    </svg>
+    <div class="login-foot-note">
+      万达鑫二手车 · 内部管理系统<br>
+      数据仅限本公司账号访问
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <div class="login-mobile-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14M6.5 17V9.5l1.8-3.2A2 2 0 0 1 10 5.3h4a2 2 0 0 1 1.7 1L17.5 9.5V17"/>
+            <circle cx="8.5" cy="17" r="1.8"/><circle cx="15.5" cy="17" r="1.8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="lm-brand-name">车管家</div>
+          <div class="lm-brand-sub">二手车管理平台</div>
+        </div>
+      </div>
+      <div class="login-title">登录</div>
+      <div class="login-sub">请使用公司分配的账号</div>
+      <div id="loginErr" class="login-err hidden"></div>
+      <div class="field">
+        <label class="field-label" for="loginUser">账号</label>
+        <input id="loginUser" class="input" type="text" placeholder="请输入账号" autocomplete="username">
+      </div>
+      <div class="field">
+        <label class="field-label" for="loginPwd">密码</label>
+        <input id="loginPwd" class="input" type="password" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+      <button id="loginBtn" class="btn btn-primary" style="width:100%;height:40px">登录</button>
+      <div class="login-foot">
+        忘记密码请联系公司管理员重置。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 主界面 ============ -->
+<div id="appShell" class="shell hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-line">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14M6.5 17V9.5l1.8-3.2A2 2 0 0 1 10 5.3h4a2 2 0 0 1 1.7 1L17.5 9.5V17"/>
+            <circle cx="8.5" cy="17" r="1.8"/><circle cx="15.5" cy="17" r="1.8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">车管家</div>
+          <div class="brand-sub" id="sideCompany">—</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="sidebar-foot">
+      <div class="who" id="sideUser">—</div>
+      <div style="margin-top:6px">
+        <button id="logoutBtn" style="color:rgba(220,231,234,.65);font-size:12px">退出登录</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="pageTitle">车辆</div>
+      <div class="topbar-sub" id="pageSub"></div>
+      <div class="topbar-right" id="topActions"></div>
+    </header>
+    <div class="content" id="pageBody"></div>
+  </div>
+</div>
+
+<nav class="mobile-nav hidden" id="mobileNav"></nav>
+
+<div id="toast"></div>
+<div id="modalHost"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

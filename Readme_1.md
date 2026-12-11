@@ -20,9 +20,9 @@ https://blog.csdn.net/weixin_43461520/article/details/107941983
 
 
 远程主机：
-http://42.192.121.179/
+http://<your-server-host>/
 
-连接方式：raoshihao
+连接方式：<your-ssh-user>
 
 导入数据库：
 source
@@ -146,11 +146,11 @@ vehicle_information\ sale_item \ operation_log \
 1、导出数据到本地
 ```roomsql
 mysqldump -uroot -proot --all-databases >/tmp/all.sql
-scp ubuntu@129.211.165.193:/home/ubuntu/wdx/test_db_0718.sql ./
+scp <your-ssh-user>@<your-server-host>:/path/to/test_db_0718.sql ./
 ```
 2、修改sql导入sql
 ```roomsql
-mysql -uroot -pLJR199308 < test_db_0718.sql
+mysql -uroot -p < test_db_0718.sql
 ```
 3、修改company
 ```roomsql
@@ -188,7 +188,7 @@ ALTER TABLE operation_log ADD company_id int not null default 1;
 ```
 8、导出修改好的库
 ```roomsql
-mysqldump -uroot -pLJR199308 --databases test_db >wan_da_xin_prod_20210718.sql;
+mysqldump -uroot -p --databases test_db >wan_da_xin_prod_20210718.sql;
 
 ```
 在服务器上新建数据库后导入 wan_da_xin_prod

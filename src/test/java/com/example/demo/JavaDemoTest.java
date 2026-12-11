@@ -24,12 +24,12 @@ public class JavaDemoTest {
 //        System.out.println("15008201329".matches(regex));
 
         Map<String,String> map = new HashMap();
-        map.put("key","d7ba9fa7634764f2fd5bb81e8183ce18");
+        map.put("key", System.getenv().getOrDefault("VIN_API_KEY", "test-key"));
         map.put("vin","LFV2A21K363553763");
         map.put("vin", "sdfsd");
 
-        // String url = "http://118.31.113.49/api/vin/v2/index?key=d7ba9fa7634764f2fd5bb81e8183ce18&vin=LFV2A21K363553763";
-        String url = "http://118.31.113.49/api/vin/v2/index?key={key}&vin={vin}";
+        // 原硬编码 URL 与外网请求已移除
+        String url = System.getenv().getOrDefault("VIN_API_URL", "https://api.example.com/api/vin/v2/index?key={key}&vin={vin}");
         RestTemplate restTemplate = new RestTemplate();
         //将指定的url返回的参数自动封装到自定义好的对应类对象中
         Notice notice = restTemplate.getForObject(url, Notice.class, map);

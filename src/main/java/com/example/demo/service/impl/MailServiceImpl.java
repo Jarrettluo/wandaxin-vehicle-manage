@@ -24,10 +24,17 @@ public class MailServiceImpl implements MailService {
 
     private Logger logger = LoggerFactory.getLogger(getClass());
 
-    @Autowired
+    // 邮件服务为可选能力：未配置 spring.mail 时应用仍可启动
+    @Autowired(required = false)
     private JavaMailSenderImpl mailSender;
 
     public MailVO sendMail(MailVO mailVo) {
+        if (mailSender == null) {
+            logger.warn("未配置 spring.mail，跳过邮件发送");
+            mailVo.setStatus("skip");
+            mailVo.setError("邮件服务未配置");
+            return mailVo;
+        }
         try {
             checkMail(mailVo);
             sendMimeMail(mailVo);

@@ -45,7 +45,14 @@ public class VehicleServiceImpl implements VehicleService {
     @Override
     public ApiResult save(VehicleInformationDTO vehicleInformationDTO) {
         if(vehicleInformationDTO.getVehicleBrand()==null || vehicleInformationDTO.getPurchasePrice()==null){
-            return ApiResult.error(1201,"参数错误");
+            return ApiResult.error(1201,"参数错误：品牌和收购价必填");
+        }
+        // 日期合法性校验：前端日期控件异常时会传进非法值
+        if(!isValidDate(vehicleInformationDTO.getRegistrationDate())){
+            return ApiResult.error(1204,"登记日期不合法");
+        }
+        if(!isValidDate(vehicleInformationDTO.getPurchaseDate())){
+            return ApiResult.error(1204,"收购日期不合法");
         }
         VehicleInformationPO vehicleInformationPO = BeanUtil.mapperBean(vehicleInformationDTO, VehicleInformationPO.class);
         vehicleRepository.save(vehicleInformationPO);
@@ -61,6 +68,15 @@ public class VehicleServiceImpl implements VehicleService {
             vehicleDescRepositoryImpl.save(vehicleDescriptionPO);
         }
         return ApiResult.success(vehicleInformationPO.getId());
+    }
+
+    /** 合法的日期范围：1980-01-01 ~ 2100-12-31 */
+    private boolean isValidDate(java.sql.Date d) {
+        if (d == null) return true;
+        String s = d.toString();
+        if (s.length() != 10 || !s.matches("\\d{4}-\\d{2}-\\d{2}")) return false;
+        int year = Integer.parseInt(s.substring(0, 4));
+        return year >= 1980 && year <= 2100;
     }
 
     /**
@@ -140,11 +156,8 @@ public class VehicleServiceImpl implements VehicleService {
             vehicleInformationPOList = vehicleRepository.listSaled(companyId);
         }
         List<VehicleInformationDTO> vehicleInformationDTOList = BeanUtil.mapperList(vehicleInformationPOList, VehicleInformationDTO.class);
-        if (vehicleInformationDTOList.size() > 0) {
-            return ApiResult.success(vehicleInformationDTOList);
-        } else {
-            return ApiResult.error(1202,"车辆列表为空");
-        }
+        // 空列表不是错误：返回空数组，让前端展示空状态
+        return ApiResult.success(vehicleInformationDTOList);
     }
     
     @Override
@@ -152,10 +165,7 @@ public class VehicleServiceImpl implements VehicleService {
         if(vehiclePlate == null || "".equals(companyId)) return ApiResult.error(1201, "参数不足");
         List<VehicleInformationPO> vehicleInformationPOList = vehicleRepository.search(vehiclePlate, companyId);
         List<VehicleInformationDTO> vehicleInformationDTOList = BeanUtil.mapperList(vehicleInformationPOList, VehicleInformationDTO.class);
-        if (vehicleInformationDTOList.size() > 0) {
-            return ApiResult.success(vehicleInformationDTOList);
-        } else {
-            return ApiResult.error(1202, "查询失败！");
-        }
+        // 搜不到不是错误：返回空数组
+        return ApiResult.success(vehicleInformationDTOList);
     }
 }

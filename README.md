@@ -184,16 +184,90 @@
 ### 项目前端
 仓库地址：[https://github.com/Jarrettluo/wandaxin-vehicle-manage](https://github.com/Jarrettluo/wandaxin-vehicle-manage)
 
-使用的组件内容：
-* [Vue.js](https://vuejs.org/)
-* [Minui](https://jquery.com)
+前端位于 `src/main/resources/static/`，随 Spring Boot 一起打包，无需单独构建：
+
+```
+static/
+├── index.html          单页入口
+├── css/app.css         样式
+└── js/app.js           业务逻辑
+```
+
+技术选型：**原生 HTML + CSS + JavaScript**，无 npm 依赖、无构建步骤。
+
+**页面清单**
+| 页面 | 说明 |
+|---|---|
+| 登录 | 账号密码登录，Token 存 localStorage，会话自动恢复 |
+| 车辆管理 | 在库/已售分段切换、车牌/品牌搜索、录入/编辑/删除 |
+| 车辆详情 | 成本与利润实时汇总、合伙人、整备、销售登记 |
+| 经营概览 | 年度统计卡 + 12 个月销量柱状图 |
+| 销售记录 | 已售车辆明细，收购价/销售价/利润对照 |
+| 整备记录 | 全部整备支出汇总 |
+| 合伙人 | 全部合伙人及分成金额 |
+| 数据统计 | 年度统计 + 月度明细占比 |
+| 系统配置 | 公司信息、账号管理、整备项目字典、操作日志 |
+
+**移动端**：≤900px 自动切换为底部 Tab 导航，弹窗改为底部抽屉。
 
 
 <div id="install-and-use"></div>
 
 ### 安装及使用
 
-- 前端的安装方式参考：待补充。
+#### 1. 环境要求
+- JDK 11（JDK 8 亦可；**JDK 17 会因旧版 Lombok 报 `IllegalAccessError`**）
+- Maven 3.6+
+- MySQL 8.0+
+
+#### 2. 初始化数据库
+```bash
+mysql -uroot -p -e "CREATE DATABASE wan_da_xin_prod DEFAULT CHARACTER SET utf8mb4"
+mysql -uroot -p wan_da_xin_prod < src/main/resources/sql/schema_full.sql
+```
+
+建默认管理员（密码请自行修改）：
+```sql
+INSERT INTO user(username, password, type, company_id) VALUES('admin','admin123','admin',1);
+```
+
+#### 3. 配置
+数据库连接通过环境变量注入，无需改配置文件：
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `DB_HOST` | `127.0.0.1` | MySQL 地址 |
+| `DB_PORT` | `3306` | 端口 |
+| `DB_NAME` | `wan_da_xin_prod` | 库名 |
+| `DB_USERNAME` | `root` | 用户名 |
+| `DB_PASSWORD` | `test123` | 密码 |
+| `SERVER_PORT` | `8099` (local) / `8088` (prod) | 服务端口 |
+| `SPRING_PROFILES_ACTIVE` | `local` | `local` / `dev` / `prod` |
+
+邮件为可选能力，需要时配置 `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM`。
+
+#### 4. 启动
+```bash
+export DB_PASSWORD=你的密码
+mvn spring-boot:run
+```
+访问 http://localhost:8099
+
+生产部署：
+```bash
+export SPRING_PROFILES_ACTIVE=prod DB_HOST=x.x.x.x DB_PASSWORD=xxx SERVER_PORT=8088
+mvn clean package -DskipTests
+java -jar target/wandaxin-vehicle-manage-0.0.1-SNAPSHOT.jar
+```
+
+#### 5. 验证
+```bash
+# 接口冒烟测试（17 项）
+python3 scripts/smoke_test.py
+
+# 单元测试
+mvn test
+```
 
 
 <p align="right">(<a href="#top">回到顶部</a>)</p>

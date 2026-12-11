@@ -6,7 +6,6 @@ import com.example.demo.domain.dto.UserDTO;
 import com.example.demo.service.UserService;
 import com.example.utils.result.ApiResult;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
@@ -16,7 +15,6 @@ import java.util.Map;
 @RequestMapping("/user")
 public class UserController {
 
-    @Qualifier("UserService")
     @Autowired
     UserService userService;
 
@@ -39,10 +37,18 @@ public class UserController {
         return "你已通过验证";
     }
 
+    /**
+     * 新建账号。
+     * 原实现是空壳（直接 return success），根本没写库，已修正为调用 service。
+     */
     @UserLoginToken
-    @GetMapping("/save/")
-    public ApiResult save(){
-        return ApiResult.success();
+    @OperationLogAnnotation(operModul = "用户系统", operType = "新增", operDesc = "新增账号")
+    @PostMapping("/save/")
+    public ApiResult save(@RequestParam("username") String username,
+                          @RequestParam("password") String password,
+                          @RequestParam(value = "type", required = false) String type,
+                          @RequestParam("companyId") Long companyId) {
+        return userService.createUser(username, password, type, companyId);
     }
 
     @UserLoginToken

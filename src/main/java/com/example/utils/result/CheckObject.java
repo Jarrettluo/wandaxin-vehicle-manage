@@ -29,4 +29,39 @@ public class CheckObject {
         return flag;
     }
 
+    /**
+     * 只校验指定的必填字段是否为 null 或空串。
+     *
+     * 原 checkObjFieldIsNull 要求对象的所有字段都非空，对含有可选字段的 DTO
+     * （如销售单的返佣/保险退费/佣金）永远返回 true，导致接口必然报“参数错误”。
+     * 新接口用于只校验真正必填的字段。
+     *
+     * @param obj            待校验对象
+     * @param requiredFields 必填字段名
+     * @return true 表示存在缺失（校验不通过）
+     */
+    public static boolean hasMissingRequired(Object obj, String... requiredFields) {
+        if (obj == null) {
+            return true;
+        }
+        for (String name : requiredFields) {
+            try {
+                Field f = obj.getClass().getDeclaredField(name);
+                f.setAccessible(true);
+                Object v = f.get(obj);
+                if (v == null) {
+                    return true;
+                }
+                if (v instanceof CharSequence && v.toString().trim().isEmpty()) {
+                    return true;
+                }
+            } catch (NoSuchFieldException e) {
+                // 字段不存在：视为配置错误，直接判为缺失
+                return true;
+            } catch (IllegalAccessException e) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

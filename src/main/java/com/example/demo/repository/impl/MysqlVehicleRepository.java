@@ -63,6 +63,8 @@ public interface MysqlVehicleRepository {
 
     @Select("SELECT * FROM `vehicle_information` where `company_id` = #{companyId} and `saleitem_id` is null ORDER BY modify_time DESC")
     @Results({
+            @Result(property = "partners", column = "id",
+                    many = @Many(select = "com.example.demo.repository.PartnerRepository.findPartnersByVehicleId")),
             @Result(property = "preparednesses", column = "id",
                     many = @Many(select = "com.example.demo.repository.PreparednessRepository.findPreparednessByVehicleId"))
     })
@@ -73,6 +75,10 @@ public interface MysqlVehicleRepository {
     @Results({
             @Result(property = "saleItem", column = "id",
                     one = @One(select = "com.example.demo.repository.SaleItemRepository.findSaleItemByVehicleId")),
+            @Result(property = "partners", column = "id",
+                    many = @Many(select = "com.example.demo.repository.PartnerRepository.findPartnersByVehicleId")),
+            @Result(property = "preparednesses", column = "id",
+                    many = @Many(select = "com.example.demo.repository.PreparednessRepository.findPreparednessByVehicleId"))
     })
     @Result(property = "id", column = "id")
     List<VehicleInformationPO> listSaled(Long companyId);
@@ -81,6 +87,14 @@ public interface MysqlVehicleRepository {
 
     @Select("SELECT * FROM vehicle_information WHERE CONCAT(`vehicle_plate`,`vehicle_brand`,`vehicle_color`) like \"%\" #{vehiclePlate} \"%\" " +
             "and `company_id` = #{companyId} ORDER BY modify_time DESC")
+    @Results({
+            @Result(property = "saleItem", column = "id",
+                    one = @One(select = "com.example.demo.repository.SaleItemRepository.findSaleItemByVehicleId")),
+            @Result(property = "partners", column = "id",
+                    many = @Many(select = "com.example.demo.repository.PartnerRepository.findPartnersByVehicleId")),
+            @Result(property = "preparednesses", column = "id",
+                    many = @Many(select = "com.example.demo.repository.PreparednessRepository.findPreparednessByVehicleId"))
+    })
     List<VehicleInformationPO> search(String vehiclePlate, Long companyId);
 
 }

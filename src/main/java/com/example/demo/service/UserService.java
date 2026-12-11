@@ -21,4 +21,7 @@ public interface UserService {
 
     ApiResult deleteUser(String userId);
 
+    /** 新建账号（管理员） */
+    ApiResult createUser(String username, String password, String type, Long companyId);
+
 }

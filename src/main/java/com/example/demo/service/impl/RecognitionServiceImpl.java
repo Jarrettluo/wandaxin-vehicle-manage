@@ -140,11 +140,29 @@ class ResponseContent{
 }
 
 class VinQueryByHttp{
+
+    /**
+     * VIN 查询服务的密钥与地址。
+     * 原实现把 API Key 硬编码在源码里，已改为环境变量注入：
+     *   VIN_API_KEY / VIN_API_URL
+     * 未配置时抛业务异常，由上层提示"VIN 识别服务未配置"。
+     */
+    private static final String API_KEY = System.getenv("VIN_API_KEY");
+    private static final String API_URL = System.getenv().getOrDefault(
+            "VIN_API_URL", "https://api.example.com/api/vin/v2/index?key={key}&vin={vin}");
+
     static ResponseContent queryVin(String vinCode){
+        if (API_KEY == null || API_KEY.trim().isEmpty()) {
+            ResponseContent notConfigured = new ResponseContent();
+            notConfigured.setStatus(503);
+            notConfigured.setMsg("VIN 识别服务未配置，请设置 VIN_API_KEY 环境变量");
+            notConfigured.setVinCode(vinCode);
+            return notConfigured;
+        }
         Map<String,String> map = new HashMap();
-        map.put("key","d7ba9fa7634764f2fd5bb81e8183ce18");
+        map.put("key", API_KEY);
         map.put("vin", vinCode);
-        String url = "http://118.31.113.49/api/vin/v2/index?key={key}&vin={vin}";
+        String url = API_URL;
         RestTemplate restTemplate = new RestTemplate();
         //将指定的url返回的参数自动封装到自定义好的对应类对象中
         ResponseContent responseContent = restTemplate.getForObject(url, ResponseContent.class, map);
